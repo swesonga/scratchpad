@@ -6,10 +6,11 @@
  */
 
 /*
+set JAVA_HOME_11=D:/java/binaries/jdk/x64/2026-10/windows-jdk11u/jdk-11.0.33+10
 set JAVA_HOME_17=D:/java/binaries/jdk/x64/2026-10/windows-jdk17u/jdk-17.0.21.0.2+1
 set JAVA_HOME_21=D:/java/binaries/jdk/x64/2026-10/windows-jdk21u/jdk-21.0.13.0.2+1
 set JAVA_HOME_25=D:/java/binaries/jdk/x64/2026-10/windows-jdk25u/jdk-25.0.5.0.2+1
-set JAVA_HOME=%JAVA_HOME_17%
+set JAVA_HOME=%JAVA_HOME_11%
 %JAVA_HOME%/bin/javac GetTempPath2.java
 %JAVA_HOME%/bin/java GetTempPath2
  */
