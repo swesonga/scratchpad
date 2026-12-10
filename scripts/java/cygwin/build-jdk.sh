@@ -104,10 +104,11 @@ function log_message()
 
 function print_usage()
 {
-    echo -e "Usage: build-jdk.sh --os <os> --arch <architecture> --debug-level <debug_level> [--variant <variant>] [--build-hsdis <0|1>] [--create-zip-files <0|1>] [--skip-images <0|1>] [--skip-test-image <0|1>] [--skip-jtreg-native <0|1>] [--test-tier <1|2|3|4|all>]\n"
+    echo -e "Usage: build-jdk.sh --os <os> --arch <architecture> --debug-level <debug_level> [--variant <variant>] [--build-hsdis <0|1>] [--create-zip-files <0|1>] [--skip-images <0|1>] [--skip-test-image <0|1>] [--skip-jtreg-native <0|1>] [--test-tier <1|2|3|4|1-N|all>]\n"
     echo -e "Arguments may be specified in any order. Positional arguments are also"
     echo -e "supported for backwards compatibility: build-jdk.sh os arch debug_level [variant] [build_hsdis]\n"
-    echo -e "Use --test-tier to run tests after the build. 'all' runs tiers 1 through 4 in order, even if a tier fails.\n"
+    echo -e "Use --test-tier to run tests after the build. '1-N' runs tiers 1 through N (1-4); 'all' is equivalent to '1-4'."
+    echo -e "Selected tiers run in order, even if a tier fails.\n"
     echo -e "Examples:\n"
     echo "       build-jdk.sh --os windows --arch x86_64 --debug-level release --variant server --build-hsdis 0"
     echo "       build-jdk.sh --os windows --arch x86_64 --debug-level slowdebug --variant server --build-hsdis 1"
@@ -115,6 +116,7 @@ function print_usage()
     echo "       build-jdk.sh --os windows --arch x86_64 --debug-level release --create-zip-files 0"
     echo "       build-jdk.sh --os windows --arch x86_64 --debug-level release --skip-test-image 1 --skip-jtreg-native 1"
     echo "       build-jdk.sh --os windows --arch x86_64 --debug-level slowdebug --test-tier all"
+    echo "       build-jdk.sh --os windows --arch x86_64 --debug-level slowdebug --test-tier 1-3"
     echo "       build-jdk.sh windows x86_64 slowdebug server 1"
 }
 
@@ -161,8 +163,15 @@ if [[ "$1" == --* || "$1" == "-h" ]]; then
                         case "$val" in
                             [1-4]) test_tiers=("$val");;
                             all)   test_tiers=(1 2 3 4);;
+                            1-[1-4])
+                                test_tiers=()
+                                last_tier=${val#1-}
+                                for (( tier=1; tier<=last_tier; tier++ )); do
+                                    test_tiers+=("$tier")
+                                done
+                                ;;
                             *)
-                                echo "Error: --test-tier requires 1, 2, 3, 4, or all." >&2
+                                echo "Error: --test-tier requires 1, 2, 3, 4, a range from 1 through N (1-4), or all." >&2
                                 print_usage
                                 exit 1
                                 ;;
