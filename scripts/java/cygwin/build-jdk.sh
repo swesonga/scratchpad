@@ -361,6 +361,7 @@ date
 
 if [ "${#test_tiers[@]}" -gt 0 ]; then
     test_target_prefix=test-tier
+    # Check the source checkout's version: JDK 11 uses run-test-tierN instead of test-tierN.
     if [ -f make/autoconf/version-numbers ] &&
         grep -qx 'DEFAULT_VERSION_FEATURE=11' make/autoconf/version-numbers; then
         test_target_prefix=run-test-tier
