@@ -104,15 +104,17 @@ function log_message()
 
 function print_usage()
 {
-    echo -e "Usage: build-jdk.sh --os <os> --arch <architecture> --debug-level <debug_level> [--variant <variant>] [--build-hsdis <0|1>] [--create-zip-files <0|1>] [--skip-images <0|1>] [--skip-test-image <0|1>] [--skip-jtreg-native <0|1>]\n"
+    echo -e "Usage: build-jdk.sh --os <os> --arch <architecture> --debug-level <debug_level> [--variant <variant>] [--build-hsdis <0|1>] [--create-zip-files <0|1>] [--skip-images <0|1>] [--skip-test-image <0|1>] [--skip-jtreg-native <0|1>] [--test-tier <1|2|3|4|all>]\n"
     echo -e "Arguments may be specified in any order. Positional arguments are also"
     echo -e "supported for backwards compatibility: build-jdk.sh os arch debug_level [variant] [build_hsdis]\n"
+    echo -e "Use --test-tier to run tests after the build. 'all' runs tiers 1 through 4 in order, even if a tier fails.\n"
     echo -e "Examples:\n"
     echo "       build-jdk.sh --os windows --arch x86_64 --debug-level release --variant server --build-hsdis 0"
     echo "       build-jdk.sh --os windows --arch x86_64 --debug-level slowdebug --variant server --build-hsdis 1"
     echo "       build-jdk.sh --os windows --arch aarch64 --debug-level slowdebug --variant zero"
     echo "       build-jdk.sh --os windows --arch x86_64 --debug-level release --create-zip-files 0"
     echo "       build-jdk.sh --os windows --arch x86_64 --debug-level release --skip-test-image 1 --skip-jtreg-native 1"
+    echo "       build-jdk.sh --os windows --arch x86_64 --debug-level slowdebug --test-tier all"
     echo "       build-jdk.sh windows x86_64 slowdebug server 1"
 }
 
@@ -129,6 +131,7 @@ create_zip_files=0
 skip_images=0
 skip_test_image=0
 skip_jtreg_native=0
+test_tiers=()
 
 # Parse arguments. Support both --prefixed flags (in any order) and the
 # legacy positional form (os arch debug_level [variant] [build_hsdis]).
@@ -136,7 +139,7 @@ if [[ "$1" == --* || "$1" == "-h" ]]; then
     while [ $# -gt 0 ]; do
         opt="$1"
         case "$opt" in
-            --os|--arch|--architecture|--debug-level|--variant|--build-hsdis|--create-zip-files|--skip-images|--skip-test-image|--skip-jtreg-native)
+            --os|--arch|--architecture|--debug-level|--variant|--build-hsdis|--create-zip-files|--skip-images|--skip-test-image|--skip-jtreg-native|--test-tier)
                 if [ $# -lt 2 ]; then
                     echo "Error: option '$opt' requires a value." >&2
                     print_usage
@@ -154,6 +157,17 @@ if [[ "$1" == --* || "$1" == "-h" ]]; then
                     --skip-images)       skip_images="$val";;
                     --skip-test-image)   skip_test_image="$val";;
                     --skip-jtreg-native) skip_jtreg_native="$val";;
+                    --test-tier)
+                        case "$val" in
+                            [1-4]) test_tiers=("$val");;
+                            all)   test_tiers=(1 2 3 4);;
+                            *)
+                                echo "Error: --test-tier requires 1, 2, 3, 4, or all." >&2
+                                print_usage
+                                exit 1
+                                ;;
+                        esac
+                        ;;
                 esac
                 ;;
             -h|--help)
@@ -190,7 +204,8 @@ log_message "Parsed arguments:
   create_zip_files  = $create_zip_files
   skip_images       = $skip_images
   skip_test_image   = $skip_test_image
-  skip_jtreg_native = $skip_jtreg_native"
+  skip_jtreg_native = $skip_jtreg_native
+  test_tiers        = ${test_tiers[*]}"
 
 echo -e "\n"
 
@@ -334,3 +349,34 @@ fi
 log_message "export JAVA_HOME=`pwd`/${built_jdk}"
 log_message "Build complete"
 date
+
+if [ "${#test_tiers[@]}" -gt 0 ]; then
+    test_target_prefix=test-tier
+    if [ -f make/autoconf/version-numbers ] &&
+        grep -qx 'DEFAULT_VERSION_FEATURE=11' make/autoconf/version-numbers; then
+        test_target_prefix=run-test-tier
+    fi
+
+    test_exit_code=0
+    for tier in "${test_tiers[@]}"; do
+        test_target="${test_target_prefix}${tier}"
+        test_log="$log_root/${build_conf}-${timestamp}-${test_target}.txt"
+        test_command=(make "$test_target" "CONF=$build_conf" "LOG=$log_verbosity")
+        log_message "Running tier $tier tests using command: ${test_command[*]}"
+        tier_exit_code=0
+        if [ $redirect_output -ne 0 ]; then
+            log_message "Writing tier $tier output to $test_log"
+            "${test_command[@]}" > "$test_log" 2>&1 || tier_exit_code=$?
+        else
+            "${test_command[@]}" || tier_exit_code=$?
+        fi
+
+        if [ $tier_exit_code -ne 0 ]; then
+            log_message "Tier $tier tests failed with exit code $tier_exit_code" >&2
+            if [ $test_exit_code -eq 0 ]; then
+                test_exit_code=$tier_exit_code
+            fi
+        fi
+    done
+    exit "$test_exit_code"
+fi
