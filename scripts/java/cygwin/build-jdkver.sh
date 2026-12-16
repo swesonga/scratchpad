@@ -87,6 +87,11 @@ export jdk25u_BOOT_JDK_PATH=$PATHPREFIX/java/binaries/jdk/$ARCH/2026-11/$OS-jdk2
 export jdk25u_OPENJDK_REPO_PATH=$PATHPREFIX/java/ms/openjdk-jdk25u
 # googletest branch: v1.14.0
 
+export jdk27u_BOOT_JDK_TAG=jdk-27.0.1.1+4
+export jdk27u_BOOT_JDK_PATH=$PATHPREFIX/java/binaries/jdk/x64/adoptium/$jdk27u_BOOT_JDK_TAG
+export jdk27u_OPENJDK_REPO_PATH=$PATHPREFIX/java/forks/openjdk/jdk27u
+# googletest branch: v1.14.0
+
 export tip_BOOT_JDK_TAG=jdk-26.0.2+10
 export tip_BOOT_JDK_PATH=$PATHPREFIX/java/binaries/jdk/$ARCH/adoptium/$tip_BOOT_JDK_TAG
 export tip_OPENJDK_REPO_PATH=$PATHPREFIX/java/ms/openjdk-jdk
@@ -137,6 +142,11 @@ case $JDK_VERSION in
         export BOOT_JDK_TAG=$jdk25u_BOOT_JDK_TAG
         export BOOT_JDK_PATH=$jdk25u_BOOT_JDK_PATH
         export OPENJDK_REPO_PATH=$jdk25u_OPENJDK_REPO_PATH
+        ;;
+    jdk27u)
+        export BOOT_JDK_TAG=$jdk27u_BOOT_JDK_TAG
+        export BOOT_JDK_PATH=$jdk27u_BOOT_JDK_PATH
+        export OPENJDK_REPO_PATH=$jdk27u_OPENJDK_REPO_PATH
         ;;
     tip)
         export BOOT_JDK_TAG=$tip_BOOT_JDK_TAG
