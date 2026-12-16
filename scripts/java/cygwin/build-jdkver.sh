@@ -92,8 +92,8 @@ export jdk27u_BOOT_JDK_PATH=$PATHPREFIX/java/binaries/jdk/x64/adoptium/$jdk27u_B
 export jdk27u_OPENJDK_REPO_PATH=$PATHPREFIX/java/forks/openjdk/jdk27u
 # googletest branch: v1.14.0
 
-export tip_BOOT_JDK_TAG=jdk-26.0.2+10
-export tip_BOOT_JDK_PATH=$PATHPREFIX/java/binaries/jdk/$ARCH/adoptium/$tip_BOOT_JDK_TAG
+export tip_BOOT_JDK_TAG=$jdk27u_BOOT_JDK_TAG
+export tip_BOOT_JDK_PATH=$jdk27u_BOOT_JDK_PATH
 export tip_OPENJDK_REPO_PATH=$PATHPREFIX/java/ms/openjdk-jdk
 export tip_OPENJDK_REPO_PATH=$PATHPREFIX/java/forks/openjdk/jdk
 
