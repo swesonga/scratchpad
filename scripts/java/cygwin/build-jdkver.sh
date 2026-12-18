@@ -99,6 +99,7 @@ export tip_OPENJDK_REPO_PATH=$PATHPREFIX/java/forks/openjdk/jdk
 
 # googletest branch: v1.14.0
 
+# Match JTREG_VERSION in the selected checkout's make/conf/github-actions.conf.
 export JTREG_VER=8.3+1
 TARGET_ARCH_SUFFIX=
 
@@ -168,6 +169,18 @@ export BUILD_HSDIS=0
 
 echo -e "\nChanging current directory to $OPENJDK_REPO_PATH\n"
 cd "$OPENJDK_REPO_PATH" || exit 1
+
+GITHUB_ACTIONS_CONF=make/conf/github-actions.conf
+if ! REQUIRED_JTREG_VERSION=$(sed -n 's/[[:space:]]*$//; s/^JTREG_VERSION=//p' "$GITHUB_ACTIONS_CONF") ||
+    [[ -z "$REQUIRED_JTREG_VERSION" ]]; then
+    echo "Error: could not read JTREG_VERSION from '$OPENJDK_REPO_PATH/$GITHUB_ACTIONS_CONF'." >&2
+    exit 1
+fi
+
+if [[ "${JTREG_PATH##*/}" != "jtreg-$REQUIRED_JTREG_VERSION" ]]; then
+    echo "Error: JTREG_PATH '$JTREG_PATH' does not match JTREG_VERSION '$REQUIRED_JTREG_VERSION' in '$OPENJDK_REPO_PATH/$GITHUB_ACTIONS_CONF'." >&2
+    exit 1
+fi
 
 LLVM_PATH=$PATHPREFIX/repos/llvm/llvm-project/build_llvm_AArch64/install_local_release_21.x
 LLVM_EXTRA_CONFIGURE_ARGS="--with-hsdis=llvm --with-llvm=$LLVM_PATH"
