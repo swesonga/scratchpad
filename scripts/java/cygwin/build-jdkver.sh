@@ -99,8 +99,6 @@ export tip_OPENJDK_REPO_PATH=$PATHPREFIX/java/forks/openjdk/jdk
 
 # googletest branch: v1.14.0
 
-# Match JTREG_VERSION in the selected checkout's make/conf/github-actions.conf.
-export JTREG_VER=8.3+1
 TARGET_ARCH_SUFFIX=
 
 # Set variables based on JDK version argument (default to jdk25u)
@@ -110,7 +108,7 @@ case $JDK_VERSION in
     jdk11u)
         export BOOT_JDK_TAG=$jdk11u_BOOT_JDK_TAG
         export BOOT_JDK_PATH=$jdk11u_BOOT_JDK_PATH
-        export JTREG_VER=7.3.1
+        export JTREG_VER=7.3.1+1
         export OPENJDK_REPO_PATH=$jdk11u_OPENJDK_REPO_PATH
         TARGET_ARCH_SUFFIX="-normal"
         ;;
@@ -118,41 +116,49 @@ case $JDK_VERSION in
         export BOOT_JDK_TAG=$jdk17u_BOOT_JDK_TAG
         export BOOT_JDK_PATH=$jdk17u_BOOT_JDK_PATH
         export OPENJDK_REPO_PATH=$jdk17u_OPENJDK_REPO_PATH
+        export JTREG_VER=7.5.2+1
         ;;
     jdk18u)
         export BOOT_JDK_TAG=$jdk18u_BOOT_JDK_TAG
         export BOOT_JDK_PATH=$jdk18u_BOOT_JDK_PATH
         export OPENJDK_REPO_PATH=$jdk18u_OPENJDK_REPO_PATH
+        export JTREG_VER=
         ;;
     jdk19u)
         export BOOT_JDK_TAG=$jdk19u_BOOT_JDK_TAG
         export BOOT_JDK_PATH=$jdk19u_BOOT_JDK_PATH
         export OPENJDK_REPO_PATH=$jdk19u_OPENJDK_REPO_PATH
+        export JTREG_VER=6.1+2
         ;;
     jdk20u)
         export BOOT_JDK_TAG=$jdk20u_BOOT_JDK_TAG
         export BOOT_JDK_PATH=$jdk20u_BOOT_JDK_PATH
         export OPENJDK_REPO_PATH=$jdk20u_OPENJDK_REPO_PATH
+        export JTREG_VER=7.1.1+1
         ;;
     jdk21u)
         export BOOT_JDK_TAG=$jdk21u_BOOT_JDK_TAG
         export BOOT_JDK_PATH=$jdk21u_BOOT_JDK_PATH
         export OPENJDK_REPO_PATH=$jdk21u_OPENJDK_REPO_PATH
+        export JTREG_VER=8.2.1+1
         ;;
     jdk25u)
         export BOOT_JDK_TAG=$jdk25u_BOOT_JDK_TAG
         export BOOT_JDK_PATH=$jdk25u_BOOT_JDK_PATH
         export OPENJDK_REPO_PATH=$jdk25u_OPENJDK_REPO_PATH
+        export JTREG_VER=8.2.1+1
         ;;
     jdk27u)
         export BOOT_JDK_TAG=$jdk27u_BOOT_JDK_TAG
         export BOOT_JDK_PATH=$jdk27u_BOOT_JDK_PATH
         export OPENJDK_REPO_PATH=$jdk27u_OPENJDK_REPO_PATH
+        export JTREG_VER=8.2.1+1
         ;;
     tip)
         export BOOT_JDK_TAG=$tip_BOOT_JDK_TAG
         export BOOT_JDK_PATH=$tip_BOOT_JDK_PATH
         export OPENJDK_REPO_PATH=$tip_OPENJDK_REPO_PATH
+        export JTREG_VER=8.3+1
         ;;
     *)
         echo "Unknown JDK version: $JDK_VERSION"
